@@ -1,8 +1,11 @@
 """FastAPI entry point: exposes the local REST API consumed by React."""
 from contextlib import asynccontextmanager
 from datetime import date, datetime
+from pathlib import Path
 from uuid import uuid4
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
@@ -81,3 +84,16 @@ def get_visit(visit_id: str, db: Session = Depends(get_db)):
 @app.get("/api/dashboard/stats", response_model=DashboardStats)
 def stats(db: Session = Depends(get_db)):
     return {"total_visitors": db.scalar(select(func.count(Visitor.id))) or 0, "todays_visits": db.scalar(select(func.count(Visit.id)).where(Visit.visit_date == date.today())) or 0}
+
+# In the hosted Docker image, FastAPI also serves the compiled React application.
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if (FRONTEND_DIST / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="frontend-assets")
+
+@app.get("/{frontend_path:path}", include_in_schema=False)
+def frontend(frontend_path: str):
+    """Return React for kiosk routes such as /badge and /dashboard."""
+    index = FRONTEND_DIST / "index.html"
+    if index.exists():
+        return FileResponse(index)
+    raise HTTPException(404, "Frontend build not found")

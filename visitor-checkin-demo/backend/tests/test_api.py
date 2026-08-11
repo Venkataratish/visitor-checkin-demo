@@ -8,4 +8,5 @@ def test_demo_api():
         assert visitor.status_code == 200
         assert visitor.json()["full_name"] == "John Smith"
         assert len(client.get("/api/hosts").json()) == 4
-
+        # The hosted Docker service serves React and the API from one origin.
+        assert client.get("/").status_code == 200

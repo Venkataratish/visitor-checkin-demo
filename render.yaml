@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: visitor-checkin-demo
+    runtime: docker
+    plan: free
+    rootDir: visitor-checkin-demo
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: visitor-checkin-db
+          property: connectionString
+
+databases:
+  - name: visitor-checkin-db
+    plan: free
+    databaseName: visitor_checkin
+    user: visitor_checkin

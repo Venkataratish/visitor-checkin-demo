@@ -77,6 +77,18 @@ npm run dev
 
 Open **http://localhost:5173**. No credentials are required.
 
+## Deploy from GitHub with Render
+
+The repository includes `render.yaml` and a multi-stage `Dockerfile`. A Render Blueprint creates one web service and one PostgreSQL database. The Docker image builds React, starts FastAPI, and serves both from one URL. PostgreSQL replaces local SQLite automatically through the `DATABASE_URL` environment variable.
+
+1. In Render, choose **New > Blueprint**.
+2. Connect the `Venkataratish/visitor-checkin-demo` GitHub repository.
+3. Render detects `render.yaml`; review the `visitor-checkin-demo` service and `visitor-checkin-db` database.
+4. Apply the Blueprint and wait for both resources to become available.
+5. Open the generated `onrender.com` URL and use fictional demonstration data only.
+
+Free database availability and expiration rules can change; review Render's current plan details before relying on it. This deployment remains a prototype without authentication or production privacy controls.
+
 ## Testing the flows
 
 ### First-time visitor
@@ -165,4 +177,3 @@ Note: the supplied database already contains John Smith so the returning flow wo
 19. Show the new badge and unique visit ID.
 20. Return home and open **Security/Admin Demo**.
 21. Show both recorded visits and the updated totals.
-
